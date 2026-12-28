@@ -8,6 +8,7 @@ import { Lieder } from './seiten/Lieder';
 import { Pruefen } from './seiten/Pruefen';
 import { Singen } from './seiten/Singen';
 import { Umfang } from './seiten/Umfang';
+import { Video } from './seiten/Video';
 
 const NAVI: [string, string][] = [['lieder', 'Lieder'], ['einsingen', 'Einsingen'], ['umfang', 'Stimmumfang'], ['fortschritt', 'Fortschritt'], ['daten', 'Sicherung']];
 
@@ -29,9 +30,10 @@ export function App() {
   else if (seite === 'fortschritt') inhalt = <Fortschritt />;
   else if (seite === 'daten') inhalt = <Daten />;
   else if (seite === 'pruefen' && lied) inhalt = <Pruefen key={id} lied={lied} />;
+  else if (seite === 'video' && lied) inhalt = <Video key={id} lied={lied} />;
   else if (seite === 'singen' && lied) inhalt = <Singen key={weg} lied={lied} takte={zusatz} />;
   else if (seite === 'auswertung' && aufnahme) inhalt = <Auswertung key={id} aufnahme={aufnahme} />;
-  const aktiv = ['pruefen', 'singen', 'auswertung'].includes(seite) ? 'lieder' : seite;
+  const aktiv = ['pruefen', 'singen', 'video', 'auswertung'].includes(seite) ? 'lieder' : seite;
 
   return (
     <>

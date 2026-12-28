@@ -42,9 +42,10 @@ export function umfangVon(noten: Note[]): { tief: number; hoch: number } | null 
 
 /**
  * Sucht die Verschiebung, bei der das Lied am besten in den Stimmumfang passt.
+ * nurTonart legt die Tonart fest, dann wird nur die Oktave gesucht.
  * An beiden Rändern bleibt etwas Reserve. Oktaven zählen nicht als Tonartwechsel.
  */
-export function tonartVorschlag(lied: Lied, profil: Profil): { halbtoene: number; ausserhalb: number } | null {
+export function tonartVorschlag(lied: Lied, profil: Profil, nurTonart?: number): { halbtoene: number; ausserhalb: number } | null {
   if (profil.tief == null || profil.hoch == null) return null;
   const noten = gesungeneNoten(lied);
   if (!noten.length) return null;
@@ -53,7 +54,7 @@ export function tonartVorschlag(lied: Lied, profil: Profil): { halbtoene: number
   const oben = profil.hoch - Math.min(3, spanne * 0.15);
   let best = { halbtoene: 0, ausserhalb: Infinity, kosten: Infinity };
   for (let o = -3; o <= 3; o++) {
-    for (let s = -6; s <= 5; s++) {
+    for (let s = nurTonart ?? -6; s <= (nurTonart ?? 5); s++) {
       const t = o * 12 + s;
       let ausserhalb = 0;
       let kosten = Math.abs(s) * 0.05 + Math.abs(o) * 0.001;

@@ -100,6 +100,27 @@ export async function mikrofonOeffnen(melde: (zeit: number, midi: number | null,
   };
 }
 
+/** Nimmt den Mikrofonstrom auf. ab = Zeitpunkt des Aufnahmebeginns auf der Uhr des Audiokontexts */
+export function rekorderStarten(ctx: AudioContext, stream: MediaStream): { ab(): number; stopp(): Promise<{ audio?: Blob; ab: number }> } | undefined {
+  if (typeof MediaRecorder === 'undefined') return undefined;
+  const typ = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+  const r = new MediaRecorder(stream, typ ? { mimeType: typ, audioBitsPerSecond: 128000 } : undefined);
+  const stuecke: Blob[] = [];
+  let ab = ctx.currentTime;
+  r.ondataavailable = (e) => { if (e.data.size) stuecke.push(e.data); };
+  r.onstart = () => { ab = ctx.currentTime; };
+  r.start();
+  return {
+    ab: () => ab,
+    stopp: () => new Promise((ok) => {
+      const ende = () => ok({ audio: stuecke.length ? new Blob(stuecke, { type: r.mimeType }) : undefined, ab });
+      if (r.state === 'inactive') { ende(); return; }
+      r.onstop = ende;
+      r.stop();
+    }),
+  };
+}
+
 export interface SitzungOptionen {
   abschnitt: Abschnitt;
   /** true: Abschnitt endlos wiederholen (Üben), false: ein Durchgang mit Aufnahme */
@@ -108,7 +129,7 @@ export interface SitzungOptionen {
   metronom: boolean;
   onPunkt(p: Messpunkt, durchgang: number): void;
   onDurchgang(nr: number, punkte: Messpunkt[]): void;
-  onFertig(ergebnis: { punkte: Messpunkt[]; audio?: Blob; audioVorlauf: number }): void;
+  onFertig(ergebnis: { punkte: Messpunkt[]; audio?: Blob; audioVorlauf: number; zeitkarte?: [number, number][] }): void;
 }
 
 export interface Sitzung {
@@ -158,17 +179,7 @@ export async function sitzungStarten(lied: Lied, o: SitzungOptionen): Promise<Si
     o.onPunkt(p, durchgang);
   });
 
-  let rekorder: MediaRecorder | undefined;
-  const stuecke: Blob[] = [];
-  let aufnahmeAb = 0;
-  if (!o.schleife && typeof MediaRecorder !== 'undefined') {
-    const typ = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t));
-    rekorder = new MediaRecorder(mikro.stream, typ ? { mimeType: typ, audioBitsPerSecond: 128000 } : undefined);
-    rekorder.ondataavailable = (e) => e.data.size && stuecke.push(e.data);
-    rekorder.onstart = () => { aufnahmeAb = ctx.currentTime; };
-    aufnahmeAb = ctx.currentTime;
-    rekorder.start();
-  }
+  const rekorder = o.schleife ? undefined : rekorderStarten(ctx, mikro.stream);
 
   const start = ctx.currentTime + 0.25;
   beginn = start + einzaehlen;
@@ -196,12 +207,9 @@ export async function sitzungStarten(lied: Lied, o: SitzungOptionen): Promise<Si
   const beenden = () => {
     if (zu) return;
     const ergebnis = punkte;
-    if (rekorder && rekorder.state !== 'inactive') {
-      const r = rekorder;
-      r.onstop = () => o.onFertig({ punkte: ergebnis, audio: stuecke.length ? new Blob(stuecke, { type: r.mimeType }) : undefined, audioVorlauf: beginn + verzug - aufnahmeAb });
-      r.stop();
-    } else setTimeout(() => o.onFertig({ punkte: ergebnis, audioVorlauf: 0 }));
+    const fertig = rekorder?.stopp();
     aufraeumen();
+    Promise.resolve(fertig).then((r) => o.onFertig({ punkte: ergebnis, audio: r?.audio, audioVorlauf: r ? beginn + verzug - r.ab : 0 }));
   };
   const takt = setInterval(() => {
     const jetzt = ctx.currentTime - beginn;
@@ -216,7 +224,7 @@ export async function sitzungStarten(lied: Lied, o: SitzungOptionen): Promise<Si
       const nr = Math.max(0, Math.floor((t + einzaehlen) / periode));
       return t - nr * periode;
     },
-    stopp: () => { if (!zu) { if (rekorder && rekorder.state !== 'inactive') { rekorder.onstop = null; rekorder.stop(); } aufraeumen(); } },
+    stopp: () => { if (!zu) { rekorder?.stopp(); aufraeumen(); } },
     melodieLautstaerke: (v) => mel.gain.setTargetAtTime(v, ctx.currentTime, 0.02),
   };
 }

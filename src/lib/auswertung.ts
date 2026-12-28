@@ -73,6 +73,23 @@ function versatzSchaetzen(noten: SollNote[], p: Messpunkt[]): number {
   return best;
 }
 
+/** Gleichbleibende Verschiebung in Halbtönen, falls die Melodie stimmt, aber in anderer Tonart */
+function tonartVersatz(noten: SollNote[], punkte: Messpunkt[]): number {
+  let best = 0;
+  let bestAnteil = 0.6;
+  for (let k = -6; k <= 5; k++) {
+    if (!k) continue;
+    const n = noten.map((x) => ({ ...x, midi: x.midi + k }));
+    const v = versatzSchaetzen(n, punkte);
+    const gut = n.filter((x) => {
+      const c = punkte.filter((p) => p.midi != null && p.t - v >= x.start + x.dauer * 0.2 && p.t - v < x.start + x.dauer * 0.9).map((p) => centGefaltet(p.midi!, x.midi));
+      return c.length > 1 && Math.abs(median(c)) <= 50;
+    }).length / n.length;
+    if (gut > bestAnteil) { bestAnteil = gut; best = k; }
+  }
+  return best;
+}
+
 export function auswerten(noten: SollNote[], punkte: Messpunkt[], toleranz: number): Auswertung {
   const versatz = versatzSchaetzen(noten, punkte);
   const erg: NotenErgebnis[] = [];
@@ -155,6 +172,8 @@ export function auswerten(noten: SollNote[], punkte: Messpunkt[], toleranz: numb
   const laut = punkte.filter((p) => p.midi != null).map((p) => p.pegel);
   if (!laut.length) warnungen.push('Es wurde keine Stimme erkannt. Prüfe, ob das richtige Mikrofon ausgewählt und freigegeben ist.');
   else if (median(laut) < 0.006) warnungen.push('Die Aufnahme ist sehr leise. Geh näher ans Mikrofon oder erhöhe den Eingangspegel in den Mac-Systemeinstellungen.');
+  const versetzt = noten.length >= 8 && treffer < 0.3 ? tonartVersatz(noten, punkte) : 0;
+  if (versetzt) warnungen.push(`Du hast fast durchgehend ${Math.abs(versetzt)} ${Math.abs(versetzt) === 1 ? 'Halbton' : 'Halbtöne'} ${versetzt > 0 ? 'höher' : 'tiefer'} gesungen als die Noten. Hast du zu einem Original gesungen, steht es vermutlich in einer anderen Tonart. Das lässt sich bei der Videoeinrichtung einstellen.`);
   if (treffer > 0.95 && streuung.length > 50 && median(streuung) < 4) warnungen.push('Die Töne sind verdächtig exakt. Vermutlich hat das Mikrofon die Melodie aus dem Lautsprecher aufgenommen. Bitte Kopfhörer verwenden.');
 
   return { toleranz, noten: erg, treffer, halten, einsaetze, gesamt, versatz, oktave: Math.round(median(oktaven)), warnungen };

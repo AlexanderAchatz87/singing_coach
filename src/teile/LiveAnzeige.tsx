@@ -121,7 +121,7 @@ export function LiveAnzeige({ noten, taktZeiten, schlag, laenge, vorzeichen, tol
       }
       if (vor) { g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(vor.x, vor.y, 6, 0, 7); g.fill(); }
 
-      if (sitzung.current && jetzt < 0) {
+      if (sitzung.current && jetzt < 0 && jetzt >= -5 * schlag) {
         g.fillStyle = f('--schrift');
         g.font = '600 56px system-ui';
         g.textAlign = 'center';

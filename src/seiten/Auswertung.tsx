@@ -8,6 +8,15 @@ import { TippKarte } from '../teile/Tipps';
 import type { Aufnahme, NotenErgebnis } from '../types';
 
 const p = (x: number | null) => (x == null ? '–' : `${Math.round(x * 100)} %`);
+/** Rechnet zwischen Notenzeit und Audiozeit um. Zum Original gesungen, schwankt das Verhältnis mit dem Tempo. */
+function umrechnen(a: Aufnahme, t: number, zuAudio: boolean): number {
+  const k = a.zeitkarte;
+  if (!k) return zuAudio ? t + a.audioVorlauf : t - a.audioVorlauf;
+  const [x, y] = zuAudio ? [0, 1] : [1, 0];
+  let i = 1;
+  while (i < k.length - 1 && t > k[i][x]) i++;
+  return k[i - 1][y] + ((t - k[i - 1][x]) * (k[i][y] - k[i - 1][y])) / (k[i][x] - k[i - 1][x]);
+}
 const cent = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(Math.round(x))} Cent`;
 
 function beschreibung(r: NotenErgebnis): string {
@@ -51,12 +60,12 @@ export function Auswertung({ aufnahme: a }: { aufnahme: Aufnahme }) {
 
   useEffect(() => {
     let lauf = 0;
-    const f = () => { const t = ton.current; if (t && !t.paused) setZeit(t.currentTime - a.audioVorlauf); lauf = requestAnimationFrame(f); };
+    const f = () => { const t = ton.current; if (t && !t.paused) setZeit(umrechnen(a, t.currentTime, false)); lauf = requestAnimationFrame(f); };
     lauf = requestAnimationFrame(f);
     return () => cancelAnimationFrame(lauf);
-  }, [a.audioVorlauf]);
+  }, [a]);
 
-  const anhoeren = (n: NotenErgebnis) => { const t = ton.current; if (t) { t.currentTime = Math.max(0, n.start + erg.versatz + a.audioVorlauf - 0.3); t.play(); } };
+  const anhoeren = (n: NotenErgebnis) => { const t = ton.current; if (t) { t.currentTime = Math.max(0, umrechnen(a, n.start + erg.versatz, true) - 0.3); t.play(); } };
   const note = wahl ? karte.get(wahl) : undefined;
 
   // Stufe wächst mit: drei gute Aufnahmen hintereinander auf der aktuellen Stufe
@@ -67,7 +76,7 @@ export function Auswertung({ aufnahme: a }: { aufnahme: Aufnahme }) {
     <>
       {lied.art !== 'uebung' && <p className="zurueck"><a href="#lieder">← Lieder</a></p>}
       <h1>{a.titel}</h1>
-      <p className="leise">{new Date(a.datum).toLocaleString('de', { dateStyle: 'long', timeStyle: 'short' })}, Tempo {Math.round(a.tempoFaktor * 100)} %, Bewertung „{STUFEN_NAMEN[a.stufe]}“ (±{erg.toleranz} Cent)</p>
+      <p className="leise">{new Date(a.datum).toLocaleString('de', { dateStyle: 'long', timeStyle: 'short' })}, {a.zeitkarte ? `zum Original gesungen (${Math.round(a.tempoFaktor * 100)} % des Notentempos)` : `Tempo ${Math.round(a.tempoFaktor * 100)} %`}, Bewertung „{STUFEN_NAMEN[a.stufe]}“ (±{erg.toleranz} Cent)</p>
       {erg.warnungen.map((w) => <p key={w} className="fehler">{w}</p>)}
       <dl className="werte">
         <div className="haupt"><dt>Töne getroffen</dt><dd>{p(erg.treffer)}</dd></div>

@@ -122,3 +122,18 @@ summary { cursor: pointer; color: var(--akzent); font-weight: 600; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--linie); white-space: nowrap; }
 th { color: var(--leise); font-weight: 600; font-size: .92rem; }
+
+.video-seite, .begleitung { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; margin: 24px 0; }
+.video-seite > section, .begleitung > div:last-child { flex: 1 1 340px; }
+.video-seite h2 { margin-top: 0; }
+.video-rahmen { flex: 0 1 480px; min-width: min(100%, 356px); }
+.begleitung .video-rahmen { flex-basis: 356px; }
+.video { aspect-ratio: 16 / 9; min-height: 200px; background: #000; border-radius: 10px; overflow: hidden; }
+.video iframe { display: block; border: 0; width: 100%; height: 100%; }
+.link-zeile { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 20px 0; }
+.link-zeile .feld { flex: 1 1 320px; align-items: stretch; }
+.takt-gross { font-size: 1.7rem; }
+button.klopf { display: block; width: 100%; padding: 28px; font-size: 1.6rem; margin-bottom: 16px; touch-action: manipulation; }
+.klopf small { display: block; font-size: .92rem; font-weight: 400; }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+legend { font-weight: 600; font-size: .92rem; padding: 0 0 6px; }

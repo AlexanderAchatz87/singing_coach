@@ -24,6 +24,17 @@ export interface Stimme {
   noten: Note[];
 }
 
+export interface Videospur {
+  /** YouTube-Kennung */
+  id: string;
+  /** Takt (Index), zu dem die erste Marke gehört */
+  abTakt: number;
+  /** Videozeit am Beginn jedes geklopften Takts */
+  marken: number[];
+  /** Tonart der Aufnahme gegenüber den Noten, in Halbtönen */
+  halbtoene: number;
+}
+
 export type Sprache = 'de' | 'en';
 
 export interface Lied {
@@ -44,6 +55,9 @@ export interface Lied {
   /** Mitgelieferte Lieder und Übungen */
   art: 'eigen' | 'beispiel' | 'uebung';
   hinweise?: string[];
+  video?: Videospur;
+  /** Wozu gesungen wird, wenn ein Video eingerichtet ist */
+  zumVideo?: boolean;
 }
 
 /** Ein Messpunkt der Stimme. t in Sekunden ab Beginn des gesungenen Abschnitts. */
@@ -116,6 +130,8 @@ export interface Aufnahme {
   audio?: Blob;
   /** Sekunden, die die Audiodatei vor dem Abschnitt beginnt */
   audioVorlauf: number;
+  /** Nur beim Singen zum Original: [Zeit im Abschnitt, Zeit in der Audiodatei] */
+  zeitkarte?: [number, number][];
 }
 
 export interface Profil {
