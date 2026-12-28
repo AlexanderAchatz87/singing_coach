@@ -33,6 +33,8 @@ export interface Videospur {
   marken: number[];
   /** Tonart der Aufnahme gegenüber den Noten, in Halbtönen */
   halbtoene: number;
+  /** Nur bei automatischem Angleich: Takte (Index), in denen die Melodie nicht zum Klang passte */
+  unsicher?: number[];
 }
 
 export type Sprache = 'de' | 'en';

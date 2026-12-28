@@ -156,7 +156,7 @@ export function Singen({ lied: basis, takte }: { lied: Lied; takte?: string }) {
       )}
       <section className="felder">
         <div className="feld"><span className="feld-name">Takte</span><div className="knoepfe">{taktWahl(von, (n) => { setVon(n); if (n > bis) setBis(n); }, erster)} bis {taktWahl(bis, setBis, von)}
-          {(von !== erster || bis !== letzterTakt) && <button className="still" disabled={laeuft} onClick={() => { setVon(erster); setBis(letzterTakt); }}>{video ? 'Alle geklopften Takte' : 'Ganzes Lied'}</button>}</div></div>
+          {(von !== erster || bis !== letzterTakt) && <button className="still" disabled={laeuft} onClick={() => { setVon(erster); setBis(letzterTakt); }}>{video ? 'Alle verbundenen Takte' : 'Ganzes Lied'}</button>}</div></div>
         {video ? <label className="feld"><span className="feld-name">Tempo</span><select value={rate} disabled={laeuft} onChange={(e) => setTempo(Number(e.target.value))}>{VIDEO_TEMPO.map((r) => <option key={r} value={r}>{r * 100} %{r === 1 ? ' (Original)' : ''}</option>)}</select></label>
           : <label className="feld"><span className="feld-name">Tempo: {Math.round(tempo * 100)} %</span><input type="range" min={0.5} max={1.1} step={0.05} value={tempo} disabled={laeuft} onChange={(e) => setTempo(Number(e.target.value))} /></label>}
         <label className="feld"><span className="feld-name">{video ? 'Video' : 'Melodie'} im Kopfhörer: {Math.round(profil.melodieLautstaerke * 100)} %</span><input type="range" min={0} max={1} step={0.05} value={profil.melodieLautstaerke} onChange={(e) => { const v = Number(e.target.value); profilAendern({ melodieLautstaerke: v }); sitzung.current?.melodieLautstaerke(v); }} /></label>

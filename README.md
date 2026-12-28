@@ -11,7 +11,7 @@ Die App läuft vollständig im Browser. Lieder und Aufnahmen bleiben auf dem Ger
 - **Lieder laden:** PDF (siehe unten), MusicXML (`.musicxml`, `.xml`, `.mxl`) oder MIDI. Wiederholungen, D.S./D.C. und Coda werden berücksichtigt.
 - **Noten prüfen:** Töne korrigieren, Gesangsstimme wählen, Zwischenspiele als „nicht singen“ markieren.
 - **Singen:** Tonhöhe live über den Noten, Tempo 50 bis 110 %, Takte in Schleife.
-- **Original mitlaufen lassen:** YouTube-Link einfügen und einmal auf jede Eins klopfen. Die Noten folgen dann der Aufnahme, auch bei Tempowechseln, Werbung und Ladepausen (`src/lib/youtube.ts`, `src/lib/videositzung.ts`).
+- **Original mitlaufen lassen:** YouTube-Link einfügen und das Lied einmal durchlaufen lassen. Die App hört in Chrome den Ton des Tabs mit und findet Takte und Tonart selbst (`src/lib/abgleich.ts`, `src/lib/tabton.ts`), sonst klopft man einmal auf jede Eins. Die Noten folgen dann der Aufnahme, auch bei Tempowechseln, Werbung und Ladepausen (`src/lib/youtube.ts`, `src/lib/videositzung.ts`).
 - **Auswertung:** je Ton Treffer, Haltedauer, Absinken, Schwanken, Vibrato und Einsatz. Die Toleranz wächst mit: 50, 40, 30, 25 Cent.
 - **Tipps:** feste Regeln in `src/lib/tipps.ts`. Aussagen zur Muskulatur sind Vermutungen aus dem Klang und so gekennzeichnet.
 - **Stimmumfang, Einsingen, Fortschritt, Sicherung als Datei.**
