@@ -1,0 +1,7 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
+import { DatenProvider } from './lib/daten';
+import './styles.css';
+
+createRoot(document.getElementById('root')!).render(<StrictMode><DatenProvider><App /></DatenProvider></StrictMode>);

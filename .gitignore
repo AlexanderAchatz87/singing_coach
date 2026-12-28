@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+# Noten sind oft urheberrechtlich geschützt und gehören nicht ins öffentliche Repository
+*.pdf
+*.mxl
+*.musicxml
+*.mid
+*.midi
